@@ -60,8 +60,52 @@ If extension files were updated, you have to reinstall extension to get new upda
 
 ## Better TweetDeck
 
-I've made a fork of BetterTD that works with this extension, you can find it [here](https://github.com/dimdenGD/BetterTweetDeck/releases).  
+I've made a fork of BetterTD that works with this extension, you can find it [here](https://github.com/dimdenGD/BetterTweetDeck/releases).
 Install it the same way as this extension.
+
+## Building CRX Package
+
+CRX packages are automatically generated and attached to GitHub releases. For manual building:
+
+### Prerequisites
+
+- Node.js (v18 or later)
+- npm
+- OpenSSL - for generating private keys
+
+### Generate Private Key (First Time Only)
+
+```bash
+openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -out private-key.pem
+```
+
+**Important:** Keep this key file secure and never commit it to version control. The same key must be used for all builds to maintain a consistent extension ID.
+
+### Build CRX Package
+
+```bash
+npm install  # Install dependencies
+npm run build:crx
+```
+
+This creates `build/OldTweetDeck.crx` - a signed CRX package.
+
+#### Using Custom Key Location
+
+Set the `CRX_PRIVATE_KEY_PATH` environment variable:
+
+```bash
+CRX_PRIVATE_KEY_PATH=/path/to/your/key.pem npm run build:crx
+```
+
+### Installation Limitations
+
+**Note:** Self-signed CRX files cannot be installed by regular users in Chrome 75+ due to Chrome Web Store signature requirements. They are primarily useful for:
+- Enterprise deployment with Group Policy
+- Developer mode installation for testing
+- Alternative Chromium browsers
+
+For public distribution, download the source code from GitHub releases and install as an unpacked extension.
 
 ## FAQ
 

@@ -4,7 +4,8 @@
   "description": "Returns old TweetDeck, for free!",
   "main": "pack.js",
   "scripts": {
-    "build": "node pack.js"
+    "build": "node pack.js",
+    "build:crx": "node pack.js --crx"
   },
   "repository": {
     "type": "git",
@@ -25,5 +26,8 @@
   "homepage": "https://github.com/dimdenGD/OldTweetDeck#readme",
   "dependencies": {
     "adm-zip": "^0.5.10"
+  },
+  "devDependencies": {
+    "crx3": "^1.1.3"
   }
 }

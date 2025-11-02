@@ -1,9 +1,13 @@
 // This script generates Firefox version of the extension and packs Chrome and Firefox versions to zip files.
+// It can also generate a CRX package when the --crx flag is provided.
 
 const fsp = require('fs').promises;
 const fs = require('fs');
 const path = require('path');
 const AdmZip = require('adm-zip');
+const crx3 = require('crx3');
+
+const buildCrx = process.argv.includes('--crx');
 
 async function copyDir(src, dest) {
     const entries = await fsp.readdir(src, { withFileTypes: true });
@@ -93,6 +97,31 @@ copyDir('./', './build/OldTweetDeckFirefox').then(async () => {
         console.log(`Something went wrong ${e}`);
     }
     console.log("Zipped!");
+
+    // Build CRX package if --crx flag is provided
+    if (buildCrx) {
+        console.log("Building CRX package...");
+        const privateKeyPath = process.env.CRX_PRIVATE_KEY_PATH || 'private-key.pem';
+
+        if (!fs.existsSync(privateKeyPath)) {
+            console.error(`Error: Private key not found at: ${privateKeyPath}`);
+            console.error('Please generate a private key first:');
+            console.error('  openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -out private-key.pem');
+            process.exit(1);
+        }
+
+        try {
+            await crx3([path.resolve('./build/OldTweetDeckTempChrome')], {
+                keyPath: path.resolve(privateKeyPath),
+                crxPath: path.resolve('./build/OldTweetDeck.crx')
+            });
+            console.log("✓ CRX package created at: build/OldTweetDeck.crx");
+        } catch (e) {
+            console.error(`Failed to build CRX package: ${e.message}`);
+            process.exit(1);
+        }
+    }
+
     console.log("Deleting temporary folders...");
     fs.rmSync('./build/OldTweetDeckTempChrome', { recursive: true });
     fs.rmSync('./build/OldTweetDeckFirefox', { recursive: true });

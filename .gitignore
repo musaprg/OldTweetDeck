@@ -3,3 +3,6 @@ node_modules/
 files/output/
 build/
 .DS_Store
+*.pem
+*.crx
+.tmp/
